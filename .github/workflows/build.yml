@@ -1,0 +1,38 @@
+name: Build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: espressif/idf:v5.5.1
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Cache managed components
+        uses: actions/cache@v6
+        with:
+          path: managed_components
+          key: managed-components-${{ hashFiles('dependencies.lock') }}
+
+      - name: Build
+        run: |
+          . $IDF_PATH/export.sh
+          idf.py build
+
+      - name: Upload firmware artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: cthugha-esp-firmware
+          path: |
+            build/cthugha_esp.bin
+            build/bootloader/bootloader.bin
+            build/partition_table/partition-table.bin
+          if-no-files-found: error

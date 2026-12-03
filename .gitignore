@@ -1,0 +1,9 @@
+build/
+managed_components/
+
+# Editor / OS noise
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
